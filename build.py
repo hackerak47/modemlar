@@ -45,6 +45,11 @@ def typo(s):
     return E(s).replace("&#x27;", "’")
 
 
+def nobr(s):
+    """Nomni faqat bo'sh joydan bo'ladi (chiziqchadan emas)."""
+    return " ".join(f'<span style="white-space:nowrap">{w}</span>' for w in typo(s).split(" "))
+
+
 def slugify(s):
     return re.sub(r"[^a-z0-9]+", "-", str(s).lower()).strip("-") or "modem"
 
@@ -297,7 +302,7 @@ def labels_html(modems, qr_dir):
 <div class="l"><div class="qr"><img src="{qr_dir}{m['ID']}.png"></div>
 <p>QR kodni skanerlang va qurilma haqida to’liq ma’lumot oling</p></div>
 <div class="r"><img class="logo" src="{qr_dir}../img/logo-white.png">
-<div class="nm" style="font-size:{name_size(nm)}">{typo(nm)}</div>
+<div class="nm" style="font-size:{name_size(nm)}">{nobr(nm)}</div>
 <div class="tp">{typo(m.get('Turi', ''))}</div>
 <div class="pr">{price(m.get(PRICE, ''))}</div>
 <div class="ct"><span>{ph} {PHONE}</span><span>{gl} {SITE}</span></div></div></div></div>""")
@@ -342,7 +347,7 @@ def tents_html(modems, qr_dir):
 <div class="face front">
  <div class="q"><img src="{qr_dir}{m['ID']}.png"><span>Skanerlang</span></div>
  <div class="i"><img class="lg" src="{qr_dir}../img/logo-white.png">
-  <div class="nm" style="font-size:{name_size(nm)}">{typo(nm)}</div>
+  <div class="nm" style="font-size:{name_size(nm)}">{nobr(nm)}</div>
   <div class="tp">{typo(m.get('Turi', ''))}</div>
   <div class="pr">{price(m.get(PRICE, ''))}</div>
   <div class="ct">{ph} {PHONE} &nbsp; {SITE}</div></div>
