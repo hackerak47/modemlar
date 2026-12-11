@@ -328,6 +328,56 @@ background:radial-gradient(130% 120% at 100% 0%,#2f6db3 0%,#1a4a80 45%,#0d2a4d 1
 </body></html>"""
 
 
+def tents_html(modems, qr_dir):
+    """Tik turadigan (ikkiga buklanadigan) kartochkalar: A4 ga 4 ta, har biri 90x140 mm, buklangach 90x70 mm."""
+    def name_size(s):
+        L = len(s)
+        return "15pt" if L <= 12 else "13pt" if L <= 17 else "11.5pt"
+    ph = f'<svg viewBox="0 0 24 24" width="9" height="9" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">{ICONS["phone"]}</svg>'
+    cards = []
+    for m in modems:
+        nm = display_name(m)
+        cards.append(f"""<div class="t">
+<div class="face back"><img class="lg" src="{qr_dir}../img/logo-white.png"><div class="bt">{PHONE} &nbsp;·&nbsp; {SITE}</div></div>
+<div class="face front">
+ <div class="q"><img src="{qr_dir}{m['ID']}.png"><span>Skanerlang</span></div>
+ <div class="i"><img class="lg" src="{qr_dir}../img/logo-white.png">
+  <div class="nm" style="font-size:{name_size(nm)}">{typo(nm)}</div>
+  <div class="tp">{typo(m.get('Turi', ''))}</div>
+  <div class="pr">{price(m.get(PRICE, ''))}</div>
+  <div class="ct">{ph} {PHONE} &nbsp; {SITE}</div></div>
+</div></div>""")
+    pages = "".join(f'<div class="pg">{"".join(cards[i:i + 4])}</div>' for i in range(0, len(cards), 4))
+    return f"""<!DOCTYPE html><html lang="uz"><head><meta charset="utf-8"><title>Uztelecom — tik turadigan kartochkalar</title>
+<style>
+@page{{size:A4;margin:0}}
+*{{box-sizing:border-box}}
+body{{margin:0;font-family:Inter,Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.hint{{max-width:190mm;margin:8mm auto;padding:10px 14px;background:#fff8db;border-radius:8px;font-size:14px;line-height:1.5}}
+@media print{{.hint{{display:none}}}}
+.pg{{width:210mm;height:297mm;padding:8.5mm 10mm;display:grid;grid-template-columns:90mm 90mm;grid-auto-rows:140mm;justify-content:space-between;align-content:space-between;break-after:page;margin:0 auto}}
+.t{{width:90mm;height:140mm;outline:.25mm dashed #9aa7b8;display:flex;flex-direction:column;position:relative}}
+.t:after{{content:"";position:absolute;left:-3mm;right:-3mm;top:70mm;border-top:.3mm dashed #6b7a90}}
+.face{{height:70mm;color:#fff;background:radial-gradient(130% 120% at 100% 0%,#2f6db3 0%,#1a4a80 45%,#0d2a4d 100%)}}
+.back{{transform:rotate(180deg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5mm}}
+.back .lg{{height:9mm}} .bt{{font-size:10pt;font-weight:700;opacity:.85}}
+.front{{display:flex;align-items:stretch;padding:4.5mm 4mm 4mm}}
+.q{{width:37mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6mm}}
+.q img{{width:35mm;height:35mm;background:#fff;border-radius:2mm;padding:1.6mm}}
+.q span{{font-size:8.5pt;font-weight:800;letter-spacing:.2pt}}
+.i{{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding-left:3mm}}
+.i .lg{{height:5.2mm}}
+.nm{{font-weight:800;line-height:1.1}}
+.tp{{font-size:7pt;opacity:.8;line-height:1.2;margin-top:-1mm}}
+.pr{{background:#fff;color:#1a4a80;border-radius:2mm;padding:1.2mm 3mm;font-size:13pt;font-weight:800;white-space:nowrap}}
+.ct{{font-size:7.5pt;font-weight:700;display:flex;align-items:center;gap:1mm}}
+</style></head><body>
+<div class="hint"><b>Chop etish:</b> Ctrl+P → A4 → masshtab 100% → “Background graphics” yoqilgan. Qalin qog'oz (200–300 g/m²) tavsiya etiladi.<br>
+Tashqi uzuq chiziq bo'yicha qirqing, o'rtadagi chiziq bo'yicha buklang — kartochka uycha shaklida tik turadi.</div>
+{pages}
+</body></html>"""
+
+
 def make_qr(data, path, box):
     qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=box, border=2)
     qr.add_data(data)
@@ -366,6 +416,9 @@ def build():
     lab = PRINT / "yorliqlar.html"
     lab.write_text(labels_html(modems, "../docs/qr/"), encoding="utf-8")
     make_pdf(lab, PRINT / "yorliqlar.pdf")
+    tn = PRINT / "kartochkalar.html"
+    tn.write_text(tents_html(modems, "../docs/qr/"), encoding="utf-8")
+    make_pdf(tn, PRINT / "kartochkalar.pdf")
     print(f"Tayyor: {n} ta modem. Sayt: docs/  Chop etish: chop-etish/")
 
 
